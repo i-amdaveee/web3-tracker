@@ -1,29 +1,28 @@
 import { useState, useEffect, useCallback } from "react";
 
-const SCHOOL_BLOCKS = [
-  { id: "s1", time: "5:30 – 7:00am", title: "Morning Web3 session", desc: "One specific task. Ethernaut level, PoC exploit, or audit report section.", color: "#1D9E75", bg: "#E1F5EE", darkBg: "#04342C", tag: "90 min · hardest first", isWeb3: true },
-  { id: "s2", time: "7:00 – 8:00am", title: "Morning routine + food", desc: "Eat. No phone. Let the morning session consolidate.", color: "#BA7517", bg: "#FAEEDA", darkBg: "#412402", tag: "rest", isWeb3: false },
-  { id: "s3", time: "8:00am – 2:00pm", title: "Classes", desc: "Full presence. Connect CS topics to Web3 concepts.", color: "#7F77DD", bg: "#EEEDFE", darkBg: "#26215C", tag: "school", isWeb3: false },
-  { id: "s4", time: "2:00 – 3:00pm", title: "Decompress + food", desc: "Real break. 20 min max on phone.", color: "#BA7517", bg: "#FAEEDA", darkBg: "#412402", tag: "recovery", isWeb3: false },
-  { id: "s5", time: "3:00 – 4:00pm", title: "Trading (time-boxed)", desc: "1 hour hard stop. Close the charts when timer ends.", color: "#BA7517", bg: "#FAEEDA", darkBg: "#412402", tag: "1 hour max", isWeb3: false },
-  { id: "s6", time: "4:00 – 5:30pm", title: "Evening Web3 session", desc: "Review morning + light reading + build something.", color: "#378ADD", bg: "#E6F1FB", darkBg: "#042C53", tag: "90 min · build & review", isWeb3: true },
-  { id: "s7", time: "5:30 – 9:30pm", title: "Free time / assignments", desc: "School work, social, dinner. Brain off.", color: "#888780", bg: "#F1EFE8", darkBg: "#2C2C2A", tag: "life", isWeb3: false },
-  { id: "s8", time: "9:30pm – 5:30am", title: "Sleep — 8 hours", desc: "Phone outside room. Non-negotiable.", color: "#5F5E5A", bg: "#F1EFE8", darkBg: "#2C2C2A", tag: "non-negotiable", isWeb3: false },
+const DEFAULT_SCHOOL_BLOCKS = [
+  { id: "s1", time: "5:30 – 7:00am", title: "Morning Web3 session", desc: "One specific task. Ethernaut level, PoC exploit, or audit report section.", color: "#1D9E75", bg: "#E1F5EE", darkBg: "#04342C", tag: "90 min · hardest first", isWeb3: true, enabled: true },
+  { id: "s2", time: "7:00 – 8:00am", title: "Morning routine + food", desc: "Eat. No phone. Let the morning session consolidate.", color: "#BA7517", bg: "#FAEEDA", darkBg: "#412402", tag: "rest", isWeb3: false, enabled: true },
+  { id: "s3", time: "8:00am – 2:00pm", title: "Classes", desc: "Full presence. Connect CS topics to Web3 concepts.", color: "#7F77DD", bg: "#EEEDFE", darkBg: "#26215C", tag: "school", isWeb3: false, enabled: true },
+  { id: "s4", time: "2:00 – 3:00pm", title: "Decompress + food", desc: "Real break. 20 min max on phone.", color: "#BA7517", bg: "#FAEEDA", darkBg: "#412402", tag: "recovery", isWeb3: false, enabled: true },
+  { id: "s5", time: "3:00 – 4:00pm", title: "Trading (time-boxed)", desc: "1 hour hard stop. Close the charts when timer ends.", color: "#BA7517", bg: "#FAEEDA", darkBg: "#412402", tag: "1 hour max", isWeb3: false, enabled: true },
+  { id: "s6", time: "4:00 – 5:30pm", title: "Evening Web3 session", desc: "Review morning + light reading + build something.", color: "#378ADD", bg: "#E6F1FB", darkBg: "#042C53", tag: "90 min · build & review", isWeb3: true, enabled: true },
+  { id: "s7", time: "5:30 – 9:30pm", title: "Free time / assignments", desc: "School work, social, dinner. Brain off.", color: "#888780", bg: "#F1EFE8", darkBg: "#2C2C2A", tag: "life", isWeb3: false, enabled: true },
+  { id: "s8", time: "9:30pm – 5:30am", title: "Sleep — 8 hours", desc: "Phone outside room. Non-negotiable.", color: "#5F5E5A", bg: "#F1EFE8", darkBg: "#2C2C2A", tag: "non-negotiable", isWeb3: false, enabled: true },
 ];
 
-const SIWES_BLOCKS = [
-  { id: "w1", time: "5:30 – 7:30am", title: "Morning Web3 deep work", desc: "2 hours. One task written last night. Phone silent, one tab open.", color: "#1D9E75", bg: "#E1F5EE", darkBg: "#04342C", tag: "2 hrs · most important block", isWeb3: true },
-  { id: "w2", time: "7:30 – 8:30am", title: "Get ready + commute", desc: "Security podcasts or review notes while commuting.", color: "#888780", bg: "#F1EFE8", darkBg: "#2C2C2A", tag: "transition", isWeb3: false },
-  { id: "w3", time: "8:30am – 4:30pm", title: "SIWES placement", desc: "Be the best intern. Ask for security/backend tasks. Full presence.", color: "#7F77DD", bg: "#EEEDFE", darkBg: "#26215C", tag: "placement", isWeb3: false },
-  { id: "w4", time: "4:30 – 5:30pm", title: "Decompress", desc: "Walk, eat, 30 min no screens. Switching from execution to learning mode.", color: "#BA7517", bg: "#FAEEDA", darkBg: "#412402", tag: "buffer", isWeb3: false },
-  { id: "w5", time: "5:30 – 6:30pm", title: "Trading (time-boxed)", desc: "1 hour. Set alarm. Close app when it goes off.", color: "#BA7517", bg: "#FAEEDA", darkBg: "#412402", tag: "1 hour max", isWeb3: false },
-  { id: "w6", time: "6:30 – 8:30pm", title: "Evening Web3 session", desc: "Build and write. PoC code, blog post, CTF challenge.", color: "#378ADD", bg: "#E6F1FB", darkBg: "#042C53", tag: "2 hrs · build & write", isWeb3: true },
-  { id: "w7", time: "8:30 – 9:30pm", title: "Wind down", desc: "Write tomorrow's one task. Eat. No new technical content.", color: "#888780", bg: "#F1EFE8", darkBg: "#2C2C2A", tag: "prep tomorrow", isWeb3: false },
-  { id: "w8", time: "9:30pm – 5:30am", title: "Sleep — 8 hours", desc: "Phone outside. SIWES days are long. A rested brain beats an exhausted one.", color: "#5F5E5A", bg: "#F1EFE8", darkBg: "#2C2C2A", tag: "non-negotiable", isWeb3: false },
+const DEFAULT_SIWES_BLOCKS = [
+  { id: "w1", time: "5:30 – 7:30am", title: "Morning Web3 deep work", desc: "2 hours. One task written last night. Phone silent, one tab open.", color: "#1D9E75", bg: "#E1F5EE", darkBg: "#04342C", tag: "2 hrs · most important block", isWeb3: true, enabled: true },
+  { id: "w2", time: "7:30 – 8:30am", title: "Get ready + commute", desc: "Security podcasts or review notes while commuting.", color: "#888780", bg: "#F1EFE8", darkBg: "#2C2C2A", tag: "transition", isWeb3: false, enabled: true },
+  { id: "w3", time: "8:30am – 4:30pm", title: "SIWES placement", desc: "Be the best intern. Ask for security/backend tasks. Full presence.", color: "#7F77DD", bg: "#EEEDFE", darkBg: "#26215C", tag: "placement", isWeb3: false, enabled: true },
+  { id: "w4", time: "4:30 – 5:30pm", title: "Decompress", desc: "Walk, eat, 30 min no screens. Switching from execution to learning mode.", color: "#BA7517", bg: "#FAEEDA", darkBg: "#412402", tag: "buffer", isWeb3: false, enabled: true },
+  { id: "w5", time: "5:30 – 6:30pm", title: "Trading (time-boxed)", desc: "1 hour. Set alarm. Close app when it goes off.", color: "#BA7517", bg: "#FAEEDA", darkBg: "#412402", tag: "1 hour max", isWeb3: false, enabled: true },
+  { id: "w6", time: "6:30 – 8:30pm", title: "Evening Web3 session", desc: "Build and write. PoC code, blog post, CTF challenge.", color: "#378ADD", bg: "#E6F1FB", darkBg: "#042C53", tag: "2 hrs · build & write", isWeb3: true, enabled: true },
+  { id: "w7", time: "8:30 – 9:30pm", title: "Wind down", desc: "Write tomorrow's one task. Eat. No new technical content.", color: "#888780", bg: "#F1EFE8", darkBg: "#2C2C2A", tag: "prep tomorrow", isWeb3: false, enabled: true },
+  { id: "w8", time: "9:30pm – 5:30am", title: "Sleep — 8 hours", desc: "Phone outside. SIWES days are long. A rested brain beats an exhausted one.", color: "#5F5E5A", bg: "#F1EFE8", darkBg: "#2C2C2A", tag: "non-negotiable", isWeb3: false, enabled: true },
 ];
 
 const TODAY = new Date().toISOString().slice(0, 10);
-
 const getWeekDates = () => {
   const dates = [];
   for (let i = 6; i >= 0; i--) {
@@ -32,30 +31,28 @@ const getWeekDates = () => {
   }
   return dates;
 };
-
 const DAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 const storage = {
-  get: (key) => {
-    const value = localStorage.getItem(key);
-    return value ? { value } : null;
-  },
-  set: (key, value) => {
-    localStorage.setItem(key, value);
-  }
+  get: (key) => { const value = localStorage.getItem(key); return value ? { value } : null; },
+  set: (key, value) => { localStorage.setItem(key, value); }
 };
 
 export default function App() {
   const [mode, setMode] = useState("school");
+  const [schoolBlocks, setSchoolBlocks] = useState(DEFAULT_SCHOOL_BLOCKS);
+  const [siwesBlocks, setSiwesBlocks] = useState(DEFAULT_SIWES_BLOCKS);
   const [blocks, setBlocks] = useState({});
   const [notes, setNotes] = useState({});
   const [tomorrowTask, setTomorrowTask] = useState("");
+  const [tomorrowTasks, setTomorrowTasks] = useState([]);
   const [streak, setStreak] = useState({ current: 0, longest: 0 });
   const [weekData, setWeekData] = useState({});
   const [loaded, setLoaded] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
   const [celebrateId, setCelebrateId] = useState(null);
-  const [journalEntries, setJournalEntries] = useState({});
+  const [editingBlock, setEditingBlock] = useState(null);
+  const [showCustomize, setShowCustomize] = useState(false);
 
   useEffect(() => {
     setDarkMode(window.matchMedia("(prefers-color-scheme: dark)").matches);
@@ -64,6 +61,10 @@ export default function App() {
 
   const loadData = async () => {
     try {
+      const savedSchool = storage.get("school-blocks");
+      if (savedSchool) setSchoolBlocks(JSON.parse(savedSchool.value));
+      const savedSiwes = storage.get("siwes-blocks");
+      if (savedSiwes) setSiwesBlocks(JSON.parse(savedSiwes.value));
       const modeRes = storage.get("tracker-mode");
       if (modeRes) setMode(modeRes.value);
     } catch(e) {}
@@ -81,8 +82,11 @@ export default function App() {
       if (streakRes) setStreak(JSON.parse(streakRes.value));
     } catch(e) {}
     try {
-      const journalRes = storage.get("tracker-journal");
-      if (journalRes) setJournalEntries(JSON.parse(journalRes.value));
+      const tasksRes = storage.get("tomorrow-tasks");
+      if (tasksRes) {
+        const savedTasks = JSON.parse(tasksRes.value);
+        setTomorrowTasks(savedTasks.filter(t => t.date >= TODAY));
+      }
     } catch(e) {}
     const wd = {};
     const dates = getWeekDates();
@@ -98,14 +102,15 @@ export default function App() {
   };
 
   const saveDay = useCallback(async (newBlocks, newNotes, newTomorrow, currentMode) => {
-    const allBlocks = currentMode === "school" ? SCHOOL_BLOCKS : SIWES_BLOCKS;
-    const web3Blocks = allBlocks.filter(b => b.isWeb3).map(b => b.id);
-    const web3Done = web3Blocks.every(id => newBlocks[id]);
+    const currentBlocks = currentMode === "school" ? schoolBlocks : siwesBlocks;
+    const enabledBlocks = currentBlocks.filter(b => b.enabled !== false);
+    const web3Blocks = enabledBlocks.filter(b => b.isWeb3).map(b => b.id);
+    const web3Done = web3Blocks.length > 0 ? web3Blocks.every(id => newBlocks[id]) : true;
     try {
       storage.set(`day-${TODAY}`, JSON.stringify({ blocks: newBlocks, notes: newNotes, tomorrowTask: newTomorrow, web3Done }));
     } catch(e) {}
     setWeekData(prev => ({ ...prev, [TODAY]: web3Done }));
-    if (web3Done) {
+    if (web3Done && web3Blocks.length > 0) {
       try {
         const streakRes = storage.get("tracker-streak");
         const prev = streakRes ? JSON.parse(streakRes.value) : { current: 0, longest: 0, lastDate: null };
@@ -117,7 +122,7 @@ export default function App() {
         setStreak(newStreak);
       } catch(e) {}
     }
-  }, []);
+  }, [schoolBlocks, siwesBlocks]);
 
   const toggleBlock = async (id) => {
     const newBlocks = { ...blocks, [id]: !blocks[id] };
@@ -145,13 +150,51 @@ export default function App() {
     try { storage.set("tracker-mode", m); } catch(e) {}
   };
 
-  const saveJournalEntry = (entry) => {
-    const newEntries = { ...journalEntries, [TODAY]: entry };
-    setJournalEntries(newEntries);
-    storage.set("tracker-journal", JSON.stringify(newEntries));
+  const updateBlockTime = (blockId, newTime, isSchool) => {
+    if (isSchool) {
+      const updated = schoolBlocks.map(b => b.id === blockId ? { ...b, time: newTime } : b);
+      setSchoolBlocks(updated);
+      storage.set("school-blocks", JSON.stringify(updated));
+    } else {
+      const updated = siwesBlocks.map(b => b.id === blockId ? { ...b, time: newTime } : b);
+      setSiwesBlocks(updated);
+      storage.set("siwes-blocks", JSON.stringify(updated));
+    }
+    setEditingBlock(null);
   };
 
-  const currentBlocks = mode === "school" ? SCHOOL_BLOCKS : SIWES_BLOCKS;
+  const toggleBlockEnabled = (blockId, isSchool) => {
+    if (isSchool) {
+      const updated = schoolBlocks.map(b => b.id === blockId ? { ...b, enabled: b.enabled === false ? true : false } : b);
+      setSchoolBlocks(updated);
+      storage.set("school-blocks", JSON.stringify(updated));
+    } else {
+      const updated = siwesBlocks.map(b => b.id === blockId ? { ...b, enabled: b.enabled === false ? true : false } : b);
+      setSiwesBlocks(updated);
+      storage.set("siwes-blocks", JSON.stringify(updated));
+    }
+  };
+
+  const addTomorrowTask = (taskText) => {
+    if (!taskText.trim()) return;
+    const newTask = {
+      id: Date.now(),
+      text: taskText,
+      date: new Date().toISOString().slice(0, 10)
+    };
+    const updated = [...tomorrowTasks, newTask];
+    setTomorrowTasks(updated);
+    storage.set("tomorrow-tasks", JSON.stringify(updated));
+  };
+
+  const deleteTomorrowTask = (id) => {
+    const updated = tomorrowTasks.filter(t => t.id !== id);
+    setTomorrowTasks(updated);
+    storage.set("tomorrow-tasks", JSON.stringify(updated));
+  };
+
+  const currentBlocks = (mode === "school" ? schoolBlocks : siwesBlocks).filter(b => b.enabled !== false);
+  const allBlocks = mode === "school" ? schoolBlocks : siwesBlocks;
   const web3Blocks = currentBlocks.filter(b => b.isWeb3);
   const web3Done = web3Blocks.filter(b => blocks[b.id]).length;
   const web3Total = web3Blocks.length;
@@ -185,22 +228,9 @@ export default function App() {
             </div>
             <div style={{ fontSize: 16, fontWeight: 700, color: c.text }}>Daily tracker</div>
           </div>
-
-          <button 
-      onClick={() => setDarkMode(!darkMode)}
-      style={{ 
-        background: "transparent", 
-        border: `0.5px solid ${c.border}`,
-        borderRadius: 8,
-        padding: "6px 12px",
-        fontSize: 14,
-        cursor: "pointer",
-        color: c.text
-      }}
-    >
-      {darkMode ? "☀️" : "🌙"}
-    </button>
-    
+          <button onClick={() => setDarkMode(!darkMode)} style={{ background: "transparent", border: `0.5px solid ${c.border}`, borderRadius: 8, padding: "6px 12px", fontSize: 14, cursor: "pointer", color: c.text }}>
+            {darkMode ? "☀️" : "🌙"}
+          </button>
           <div style={{ textAlign: "right" }}>
             <div style={{ fontSize: 24, fontWeight: 700, color: streak.current > 0 ? "#1D9E75" : c.faint }}>{streak.current}</div>
             <div style={{ fontSize: 10, color: c.faint }}>day streak</div>
@@ -243,11 +273,47 @@ export default function App() {
 
       <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
         {["school", "siwes"].map(m => (
-          <button key={m} onClick={() => switchMode(m)} style={{ flex: 1, padding: "9px 12px", borderRadius: 8, border: `0.5px solid ${mode === m ? "#1D9E75" : c.border}`, background: mode === m ? darkMode ? "#04342C" : "#E1F5EE" : "transparent", color: mode === m ? "#1D9E75" : c.muted, cursor: "pointer", fontFamily: "monospace", fontSize: 12, fontWeight: mode === m ? 700 : 400, transition: "all 0.15s" }}>
+          <button key={m} onClick={() => switchMode(m)} style={{ flex: 1, padding: "9px 12px", borderRadius: 8, border: `0.5px solid ${mode === m ? "#1D9E75" : c.border}`, background: mode === m ? darkMode ? "#04342C" : "#E1F5EE" : "transparent", color: mode === m ? "#1D9E75" : c.muted, cursor: "pointer", fontFamily: "monospace", fontSize: 12, fontWeight: mode === m ? 700 : 400 }}>
             {m === "school" ? "School day" : "SIWES day"}
           </button>
         ))}
+        <button onClick={() => setShowCustomize(!showCustomize)} style={{ padding: "9px 12px", borderRadius: 8, border: `0.5px solid ${c.border}`, background: "transparent", color: c.text, cursor: "pointer", fontSize: 12 }}>
+          ⚙️ Customize
+        </button>
       </div>
+
+      {showCustomize && (
+        <div style={{ background: c.card2, border: `0.5px solid ${c.border}`, borderRadius: 12, padding: "16px", marginBottom: 10 }}>
+          <div style={{ fontSize: 13, fontWeight: 600, color: c.text, marginBottom: 12 }}>✏️ Edit Blocks</div>
+          {allBlocks.map(block => (
+            <div key={block.id} style={{ marginBottom: 12, padding: "10px", background: c.card, borderRadius: 8, border: `0.5px solid ${c.border}` }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
+                <button onClick={() => toggleBlockEnabled(block.id, mode === "school")} style={{ padding: "4px 8px", fontSize: 10, borderRadius: 4, background: block.enabled === false ? "#e74c3c" : "#1D9E75", color: "#fff", border: "none", cursor: "pointer" }}>
+                  {block.enabled === false ? "Disabled" : "Enabled"}
+                </button>
+                <div style={{ fontSize: 12, fontWeight: 600, color: c.text, flex: 1 }}>{block.title}</div>
+                {editingBlock === block.id ? (
+                  <button onClick={() => setEditingBlock(null)} style={{ fontSize: 10, cursor: "pointer" }}>Cancel</button>
+                ) : (
+                  <button onClick={() => setEditingBlock(block.id)} style={{ fontSize: 10, cursor: "pointer" }}>✏️ Edit Time</button>
+                )}
+              </div>
+              {editingBlock === block.id ? (
+                <div>
+                  <input type="text" defaultValue={block.time} onBlur={(e) => updateBlockTime(block.id, e.target.value, mode === "school")} onKeyPress={(e) => e.key === "Enter" && updateBlockTime(block.id, e.target.value, mode === "school")} style={{ width: "100%", padding: "6px", fontSize: 11, borderRadius: 4, border: `0.5px solid ${c.border}`, background: c.card, color: c.text }} />
+                  <div style={{ fontSize: 9, color: c.faint, marginTop: 4 }}>Format: 9:00 – 11:00am</div>
+                </div>
+              ) : (
+                <div style={{ fontSize: 11, color: c.muted }}>{block.time || "No time set"}</div>
+              )}
+              <div style={{ fontSize: 10, color: c.faint, marginTop: 4 }}>{block.desc}</div>
+            </div>
+          ))}
+          <div style={{ fontSize: 11, color: c.faint, marginTop: 8, textAlign: "center" }}>
+            💡 Tip: Disable blocks you don't need today (like Classes on holidays!)
+          </div>
+        </div>
+      )}
 
       <div style={{ marginBottom: 10 }}>
         {currentBlocks.map((block) => {
@@ -261,10 +327,10 @@ export default function App() {
               </div>
               <div style={{ flex: 1, background: done ? (darkMode ? "#04342C" : "#E1F5EE") : bg, border: `0.5px solid ${done ? "#1D9E75" : c.border}`, borderLeft: `3px solid ${block.color}`, borderRadius: "0 8px 8px 0", padding: "10px 14px", transition: "all 0.2s", transform: celebrating ? "scale(1.01)" : "scale(1)" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 4 }}>
-                  <button onClick={() => toggleBlock(block.id)} style={{ width: 20, height: 20, borderRadius: 5, border: `1.5px solid ${done ? "#1D9E75" : c.border}`, background: done ? "#1D9E75" : "transparent", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, transition: "all 0.15s" }}>
+                  <button onClick={() => toggleBlock(block.id)} style={{ width: 20, height: 20, borderRadius: 5, border: `1.5px solid ${done ? "#1D9E75" : c.border}`, background: done ? "#1D9E75" : "transparent", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                     {done && <span style={{ color: "#fff", fontSize: 11, lineHeight: 1 }}>✓</span>}
                   </button>
-                  <div style={{ fontSize: 12, fontWeight: 600, color: done ? "#1D9E75" : c.text, textDecoration: done ? "line-through" : "none", transition: "all 0.2s" }}>{block.title}</div>
+                  <div style={{ fontSize: 12, fontWeight: 600, color: done ? "#1D9E75" : c.text, textDecoration: done ? "line-through" : "none" }}>{block.title}</div>
                 </div>
                 <div style={{ fontSize: 11, color: done ? "#1D9E75" : c.muted, lineHeight: 1.5, marginLeft: 30, fontFamily: "sans-serif", marginBottom: 6 }}>{block.desc}</div>
                 <div style={{ marginLeft: 30 }}>
@@ -294,7 +360,57 @@ export default function App() {
           onChange={e => updateTomorrow(e.target.value)}
           style={{ width: "100%", fontSize: 12, padding: "9px 12px", borderRadius: 8, border: `0.5px solid ${c.border}`, background: darkMode ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.03)", color: c.text, fontFamily: "sans-serif", outline: "none", boxSizing: "border-box" }}
         />
-        <div style={{ fontSize: 10, color: c.faint, marginTop: 6, fontFamily: "sans-serif" }}>Write this before you sleep tonight. Specific task, not a topic.</div>
+      </div>
+
+      <div style={{ background: c.card, border: `0.5px solid ${c.border}`, borderRadius: 12, padding: "14px 18px", marginBottom: 10 }}>
+        <div style={{ fontSize: 10, color: c.faint, letterSpacing: "0.1em", marginBottom: 8 }}>
+          📅 REMINDERS FOR TOMORROW
+        </div>
+        
+        <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
+          <input
+            id="newReminderInput"
+            placeholder="e.g., Finish Ethernaut level 5, Submit report..."
+            onKeyPress={(e) => {
+              if (e.key === "Enter") {
+                addTomorrowTask(e.target.value);
+                e.target.value = "";
+              }
+            }}
+            style={{ flex: 1, fontSize: 12, padding: "8px 12px", borderRadius: 6, border: `0.5px solid ${c.border}`, background: darkMode ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.03)", color: c.text, outline: "none" }}
+          />
+          <button 
+            onClick={() => {
+              const input = document.getElementById("newReminderInput");
+              if (input.value) {
+                addTomorrowTask(input.value);
+                input.value = "";
+              }
+            }}
+            style={{ padding: "8px 16px", fontSize: 12, borderRadius: 6, background: "#1D9E75", color: "#fff", border: "none", cursor: "pointer" }}
+          >
+            + Add
+          </button>
+        </div>
+        
+        {tomorrowTasks.length === 0 ? (
+          <div style={{ fontSize: 11, color: c.faint, textAlign: "center", padding: "16px" }}>
+            No reminders yet. Add tasks you need to remember for tomorrow!
+          </div>
+        ) : (
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            {tomorrowTasks.map(task => (
+              <div key={task.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 12px", background: c.card2, borderRadius: 8, border: `0.5px solid ${c.border}` }}>
+                <div style={{ fontSize: 12, color: c.text }}>• {task.text}</div>
+                <button onClick={() => deleteTomorrowTask(task.id)} style={{ background: "transparent", border: "none", cursor: "pointer", fontSize: 14, color: c.muted }}>✖</button>
+              </div>
+            ))}
+          </div>
+        )}
+        
+        <div style={{ fontSize: 10, color: c.faint, marginTop: 10, textAlign: "center" }}>
+          💡 These will show up tomorrow as your reminders
+        </div>
       </div>
 
       <div style={{ background: c.card2, border: `0.5px solid ${c.border}`, borderRadius: 10, padding: "12px 16px" }}>
@@ -311,84 +427,6 @@ export default function App() {
               <div style={{ fontSize: 10, color: c.muted, fontFamily: "sans-serif", lineHeight: 1.4 }}>{desc}</div>
             </div>
           ))}
-        </div>
-      </div>
-
-      {/* JOURNAL SECTION */}
-      <div style={{ background: c.card, border: `0.5px solid ${c.border}`, borderRadius: 12, padding: "14px 18px", marginTop: 10 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-          <div>
-            <div style={{ fontSize: 10, color: c.faint, letterSpacing: "0.1em", marginBottom: 3 }}>📔 JOURNAL</div>
-            <div style={{ fontSize: 12, fontWeight: 600, color: c.text }}>Daily reflections</div>
-          </div>
-          <button 
-            onClick={() => {
-              const todayJournal = journalEntries[TODAY] || "";
-              const newEntry = prompt("Write your journal entry for today:", todayJournal);
-              if (newEntry !== null) {
-                saveJournalEntry(newEntry);
-              }
-            }}
-            style={{ padding: "4px 10px", fontSize: 10, borderRadius: 6, border: `0.5px solid ${c.border}`, background: "transparent", color: c.muted, cursor: "pointer" }}
-          >
-            {journalEntries[TODAY] ? "Edit" : "Write"}
-          </button>
-        </div>
-        
-        {journalEntries[TODAY] ? (
-          <div style={{ 
-            background: darkMode ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.02)", 
-            borderRadius: 8, 
-            padding: "12px", 
-            fontSize: 12, 
-            color: c.text,
-            lineHeight: 1.6,
-            whiteSpace: "pre-wrap"
-          }}>
-            {journalEntries[TODAY]}
-          </div>
-        ) : (
-          <div style={{ 
-            textAlign: "center", 
-            padding: "20px", 
-            color: c.faint, 
-            fontSize: 11,
-            border: `1px dashed ${c.border}`,
-            borderRadius: 8
-          }}>
-            No entry yet. Click "Write" to add your thoughts, wins, or lessons for today.
-          </div>
-        )}
-        
-        <div style={{ marginTop: 12 }}>
-          <div style={{ fontSize: 10, color: c.faint, marginBottom: 8 }}>PREVIOUS ENTRIES</div>
-          <div style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 4 }}>
-            {getWeekDates().slice(0, 7).map(date => {
-              const entry = journalEntries[date];
-              if (!entry) return null;
-              const d = new Date(date);
-              return (
-                <button
-                  key={date}
-                  onClick={() => {
-                    alert(`📔 ${DAY_LABELS[d.getDay()]}, ${date}\n\n${entry}`);
-                  }}
-                  style={{ 
-                    padding: "4px 8px", 
-                    fontSize: 10, 
-                    borderRadius: 6, 
-                    border: `0.5px solid ${c.border}`,
-                    background: "transparent",
-                    color: c.text,
-                    cursor: "pointer",
-                    whiteSpace: "nowrap"
-                  }}
-                >
-                  {DAY_LABELS[d.getDay()]} {date.slice(5)}
-                </button>
-              );
-            })}
-          </div>
         </div>
       </div>
 
